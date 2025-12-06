@@ -12,12 +12,10 @@ const parseInput = (rawInput: string) => {
 const isInvalid = (number: number): boolean => {
   const str = number.toString();
   const len = str.length;
-
   if (len % 2 === 0) {
     const half = len / 2;
     return str.slice(0, half) === str.slice(half);
   }
-
   return false;
 };
 
