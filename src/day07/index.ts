@@ -48,8 +48,45 @@ const part1 = (rawInput: string) => {
 };
 
 const part2 = (rawInput: string) => {
-  // (left unimplemented for now)
-  return;
+  const grid = parseInput(rawInput);
+  const numRows = grid.length;
+
+  const findStartPosition = (grid: string[]): [number, number] => {
+    for (let row = 0; row < grid.length; row++) {
+      const col = grid[row].indexOf("S");
+      if (col !== -1) {
+        return [row, col];
+      }
+    }
+    throw new Error("No starting position 'S' found");
+  };
+
+  const [startRow, startCol] = findStartPosition(grid);
+
+  let activeTimelines = new Map<number, number>();
+  activeTimelines.set(startCol, 1); // Start with one timeline at the starting position
+
+  for (let currentRow = startRow + 1; currentRow < numRows; currentRow++) {
+    const newTimelines = new Map<number, number>();
+
+    for (const [col, count] of activeTimelines) {
+      const cell = grid[currentRow][col];
+
+      if (cell === "^") {
+        // Beam splits into two new timelines
+        newTimelines.set(col - 1, (newTimelines.get(col - 1) || 0) + count);
+        newTimelines.set(col + 1, (newTimelines.get(col + 1) || 0) + count);
+      } else {
+        // Beam continues straight
+        newTimelines.set(col, (newTimelines.get(col) || 0) + count);
+      }
+    }
+
+    activeTimelines = newTimelines;
+  }
+
+  // Sum up all active timelines at the end
+  return Array.from(activeTimelines.values()).reduce((sum, count) => sum + count, 0);
 };
 
 run({
@@ -79,7 +116,28 @@ run({
     solution: part1,
   },
   part2: {
-    tests: [],
+    tests: [
+      {
+        input: `
+.......S.......
+...............
+.......^.......
+...............
+......^.^......
+...............
+.....^.^.^.....
+...............
+....^.^...^....
+...............
+...^.^...^.^...
+...............
+..^...^.....^..
+...............
+.^.^.^.^.^...^.
+...............`,
+        expected: 40,
+      },
+    ],
     solution: part2,
   },
 });
